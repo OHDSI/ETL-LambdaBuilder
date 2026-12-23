@@ -1011,7 +1011,9 @@ namespace org.ohdsi.cdm.framework.etl.Transformation.Truven
 
                         if(!episode.EndDate.HasValue)
                             episode.EndDate = episode.StartDate;
-                            
+
+                        SetTypeId(episode, visitOccurrences);
+
                         DomainEpisodes[entity.SourceRecordGuid].Add(episode);
                         ChunkData.AddData(episode);
                         break;
