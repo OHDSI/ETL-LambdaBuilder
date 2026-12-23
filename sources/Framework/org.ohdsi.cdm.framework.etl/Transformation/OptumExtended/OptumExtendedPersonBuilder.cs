@@ -901,7 +901,9 @@ namespace org.ohdsi.cdm.framework.etl.Transformation.OptumExtended
 
                         if(!episode.EndDate.HasValue)
                             episode.EndDate = episode.StartDate;
-                            
+
+                        SetTypeId(episode);
+
                         DomainEpisodes[entity.SourceRecordGuid].Add(episode);
                         ChunkData.AddData(episode);
                         break;
