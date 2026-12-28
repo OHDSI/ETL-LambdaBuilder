@@ -9,13 +9,21 @@ description: "Drug Exposure End Date Imputation"
 
 # Optum EHR Drug Exposure End Date Imputation
 
-Due to the nature of EHR data most days_supply fields are input as zero. Martijn developed a method during the LEGEND-Hypertension study that will impute the value and updated the DRUG_EXPOSURE_END_DATE.
+Due to the nature of EHR data most days_supply fields are input as zero.
 
-- Take the most frequent non-zero exposure length per drug_concept_id as the default, if that frequency is greater than 10. 
-- For all drug exposures with zero length use the default length defined in step 1 and update the DRUG_EXPOSURE_END_DATE using the formula DRUG_EXPOSURE_END_DATE = DRUG_EXPOSURE_START_DATE + *imputed DAYS_SUPPLY* - 1
-  - This is true unless the DAYS_SUPPLY is greater than 365 days. In that case, the DRUG_EXPOSURE_END_DATE is reverted back to equal the DRUG_EXPOSURE_START_DATE to handle implausible values and prevent them from making the DRUG_ERAs too long.
+DRUG_EXPOSURE_END_DATE is therefore imputed using a hierarchy of record-level and average-based placeholders. The approach was developed by Patrick and Mitch, and the SQL is available in this repo: [optum_ehr_drug_exposure_end_date_imputation.sql](sql/optum_ehr_drug_exposure_end_date_imputation.sql).
 
-Code he uses to do this: https://github.com/schuemie/MethodsLibraryPleEvaluation/blob/master/inst/sql/sql_server/ExposureLengthImputation.sql 
+**Imputation hierarchy** - DRUG_EXPOSURE_END_DATE = DRUG_EXPOSURE_START_DATE + *N days*, where *N* is the first available of the following. **In every step, a value is only used if 0 < N <= 365**; otherwise that step is skipped and the next is tried.
+1. The record's own DAYS_SUPPLY (**> 0 and <= 365**)
+2. Average DAYS_SUPPLY for the same drug_concept_id in Optum EHR (**average > 0 and <= 365**, based on >= 10 records)
+3. Average DAYS_SUPPLY for the drug's ingredient in Optum EHR (**average > 0 and <= 365**, based on >= 10 records)
+4. Average DAYS_SUPPLY for the same drug_concept_id in Optum Extended DOD (**average > 0 and <= 365**, based on >= 10 records)
+5. The record's own QUANTITY (**> 0 and <= 365**)
+6. Average QUANTITY for the same drug_concept_id in Optum EHR (**average > 0 and <= 365**, based on >= 10 records)
+7. Average QUANTITY for the drug's ingredient in Optum EHR (**average > 0 and <= 365**, based on >= 10 records)
+8. If none are available, DRUG_EXPOSURE_END_DATE = DRUG_EXPOSURE_START_DATE
+
+Values greater than 365 are never used, to handle implausible values and prevent them from making the DRUG_ERAs too long. No "- 1" adjustment is applied: the end date is the start date plus *N* days. Only DRUG_EXPOSURE_END_DATE is updated; all other fields are unchanged.
 
 We apply this imputation strategy after data has been moved to the DRUG_EXPOSURE table from the STEM table as detailed below. Once completed the DRUG_ERA logic is run to create DRUG_ERAs using the imputed dates.
 
@@ -32,7 +40,7 @@ Reocrds with days_supply >= 365 are excluded from cdm.DRUG_EXPOSURE.
 | drug_concept_id | concept_id |  |  |
 | drug_exposure_start_date | start_date |  |  |
 | drug_exposure_start_datetime | start_datetime |  |  |
-| drug_exposure_end_date | end_date | If zero, apply imputation strategy |  |
+| drug_exposure_end_date | end_date | If zero, apply imputation hierarchy described above (days_supply, then quantity, using record value, drug average, ingredient average, Optum DOD average) |  |
 | drug_exposure_end_datetime | end_datetime |  |  |
 | verbatim_end_date |  |  |  |
 | drug_type_concept_id | type_concept_id |  |  |
@@ -52,6 +60,9 @@ Reocrds with days_supply >= 365 are excluded from cdm.DRUG_EXPOSURE.
 | dose_unit_source_value | dose_unit_source_value |  |  |
 
 ### Change log
+- 3-Nov-2026
+Updated drug_exposure_end_date imputation logic to the hierarchy described above. SQL added to the repo.
 
 - 12-Dec-2023
 Set max allowed refills up to 24
+
