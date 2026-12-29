@@ -309,7 +309,7 @@ namespace org.ohdsi.cdm.framework.etl.Transformation.OptumPanther
             Observation idnObservation = null;
             foreach (var observation in base.BuildObservations(observations, visitOccurrences, observationPeriods))
             {
-                if (observation.ConceptId == 44804235)
+                if (observation.ConceptId == 36685627)
                 {
                     // observation.StartDate will be o_p.start_date
                     idnObservation = observation;
@@ -1007,7 +1007,7 @@ namespace org.ohdsi.cdm.framework.etl.Transformation.OptumPanther
             GetMinDate(drugExposures, mins);
             GetMinDate(conditionOccurrences, mins);
             GetMinDate(procedureOccurrences, mins);
-            GetMinDate(observations.Where(o => o.ConceptId != 44804235), mins);
+            GetMinDate(observations.Where(o => o.ConceptId != 36685627), mins);
             GetMinDate(deviceExposure, mins);
             GetMinDate(measurements, mins);
             GetMinDate(visitOccurrences.Values, mins);
@@ -1016,7 +1016,7 @@ namespace org.ohdsi.cdm.framework.etl.Transformation.OptumPanther
             GetMaxDate(drugExposures, maxs, true);
             GetMaxDate(conditionOccurrences, maxs, false);
             GetMaxDate(procedureOccurrences, maxs, false);
-            GetMaxDate(observations.Where(o => o.ConceptId != 44804235), maxs, false);
+            GetMaxDate(observations.Where(o => o.ConceptId != 36685627), maxs, false);
             GetMaxDate(deviceExposure, maxs, false);
             GetMaxDate(measurements, maxs, false);
             GetMaxDate(visitOccurrences.Values, maxs, false);
@@ -1040,7 +1040,7 @@ namespace org.ohdsi.cdm.framework.etl.Transformation.OptumPanther
 
             foreach (var o in observations)
             {
-                if (o.ConceptId == 44804235)
+                if (o.ConceptId == 36685627)
                 {
                     o.StartDate = observationPeriodsFinal[0].StartDate;
                     break;
