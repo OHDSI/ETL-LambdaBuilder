@@ -5,7 +5,7 @@ with verbatim_placeholders as (
 	select drug_concept_id, count(person_id) as record_count, 
 		sum(case when days_supply between 1 and 365 then 1 else 0 end) as records_w_days_supply, int(avg(case when days_supply between 1 and 365 then days_supply else NULL end)) as avg_days_supply, 
 		sum(case when quantity between 1 and 365 then 1 else 0 end) as records_w_quantity, int(avg(case when quantity between 1 and 365 then quantity else NULL end)) as avg_quantity
-	from optum_ehr.cdm_optum_ehr_v4154.drug_exposure
+	from [optum_ehr].drug_exposure
 	group by drug_concept_id
 ),
 
@@ -13,10 +13,10 @@ ingredient_placeholders as (
 	select c1.concept_id, count(person_id) as ing_record_count, 
 		sum(case when days_supply between 1 and 365 then 1 else 0 end) as records_w_ing_days_supply, int(avg(case when days_supply between 1 and 365 then days_supply else NULL end)) as avg_ing_days_supply, 
 		sum(case when quantity between 1 and 365 then 1 else 0 end) as records_w_ing_quantity, int(avg(case when quantity between 1 and 365 then quantity else NULL end)) as avg_ing_quantity
-	from optum_ehr.cdm_optum_ehr_v4154.drug_exposure de1
-		inner join optum_ehr.cdm_optum_ehr_v4154.concept_ancestor ca1
+	from [optum_ehr].drug_exposure de1
+		inner join [optum_ehr].concept_ancestor ca1
 		on de1.drug_concept_id = ca1.descendant_concept_id
-		inner join optum_ehr.cdm_optum_ehr_v4154.concept c1
+		inner join [optum_ehr].concept c1
 		on ca1.ancestor_concept_id = c1.concept_id
 		and c1.concept_class_id = 'Ingredient'
 	group by c1.concept_id
@@ -25,7 +25,7 @@ dod_placeholders as (
 	select drug_concept_id, count(person_id) as record_count, 
 		sum(case when days_supply between 1 and 365 then 1 else 0 end) as records_w_days_supply, int(avg(case when days_supply between 1 and 365 then days_supply else NULL end)) as avg_days_supply, 
 		sum(case when quantity between 1 and 365 then 1 else 0 end) as records_w_quantity, int(avg(case when quantity between 1 and 365 then quantity else NULL end)) as avg_quantity
-	from optum_extended_dod.cdm_optum_extended_dod_v4155.drug_exposure
+	from [optum_extended_dod].drug_exposure
 	group by drug_concept_id
 ),
 
@@ -36,7 +36,7 @@ placeholders as (
 		max(dp1.record_count) as dod_record_count, max(dp1.records_w_days_supply) as dod_records_w_days_supply, max(dp1.avg_days_supply) as dod_avg_days_supply
 	
 	from verbatim_placeholders vp1
-		inner join optum_ehr.cdm_optum_ehr_v4154.concept_ancestor ca1
+		inner join [optum_ehr].concept_ancestor ca1
 		on vp1.drug_concept_id = ca1.descendant_concept_id
 		inner join ingredient_placeholders ip1
 		on ca1.ancestor_concept_id = ip1.concept_id
@@ -58,7 +58,7 @@ select de1.drug_exposure_id, de1.person_id, de1.drug_concept_id, de1.drug_exposu
 	END as drug_exposure_end_date,  /*****the only field that we're updating *****/
 	de1.verbatim_end_date, de1.drug_type_concept_id, de1.stop_reason, de1.refills, de1.quantity, de1.days_supply, de1.sig, de1.route_concept_id, de1.lot_number, de1.provider_id, de1.visit_occurrence_id, de1.visit_detail_id, de1.drug_source_value, de1.drug_source_concept_id, de1.route_source_value, de1.dose_unit_source_value
 from 
-(select * from optum_ehr.cdm_optum_ehr_v4154.drug_exposure limit 1000) de1
+(select * from [optum_ehr].drug_exposure limit 1000) de1
 left join placeholders p1
 on de1.drug_concept_id = p1.drug_concept_id
 ;
