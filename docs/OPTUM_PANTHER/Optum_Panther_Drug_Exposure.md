@@ -19,6 +19,8 @@ Code he uses to do this: https://github.com/schuemie/MethodsLibraryPleEvaluation
 
 We apply this imputation strategy after data has been moved to the DRUG_EXPOSURE table from the STEM table as detailed below. Once completed the DRUG_ERA logic is run to create DRUG_ERAs using the imputed dates.
 
+> **Special note:** A release-specific imputation patch was applied to the 2026 Q3 data. See the [Optum EHR Drug Exposure 2026 Q3 Patch](Optum_Panther_Drug_Exposure_2026Q3_Patch.md) page for details.
+
 <ins>**Optum EHR Days Supply Filtering**</ins> <br>
 Some records from source tables for cdm.DRUG_EXPOSURE have very high days_supply values, which are likely inaccurate (most states in the US require prescriptions to be renewed at least annually). 
 Reocrds with days_supply >= 365 are excluded from cdm.DRUG_EXPOSURE.
@@ -55,3 +57,4 @@ Reocrds with days_supply >= 365 are excluded from cdm.DRUG_EXPOSURE.
 
 - 12-Dec-2023
 Set max allowed refills up to 24
+
