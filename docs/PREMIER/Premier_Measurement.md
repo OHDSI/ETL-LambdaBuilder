@@ -141,7 +141,7 @@ if there’s still no standard concept, set to 0
    </td>
    <td>lab_test_result_unit
    </td>
-   <td>map using STCM with the source_vocabulary_id =’JNJ UNITS’
+   <td>map using STCM with the source_vocabulary_id in ('UCUM',’JNJ UNITS’)
    </td>
    <td> 
    </td>
@@ -429,7 +429,7 @@ if there’s still no standard concept, set to 0
    </td>
    <td>lab_test_result_unit
    </td>
-   <td>map using STCM with the source_vocabulary_id =’JNJ UNITS’
+   <td>map using STCM with the source_vocabulary_id in ('UCUM',’JNJ UNITS’)
    </td>
    <td> 
    </td>
@@ -865,6 +865,9 @@ WHERE PAT.PAT_KEY = GEN_LAB.PAT_KEY
 
 
 ## Change Log:
+
+### 2026.12.31:  
+ Update ETL to use `UCUM` vocabulary in addition to `JNJ UNITS` vocabulary for unit_concept_id mapping.
 
 ### 2026.03.11:  
  Update VISIT_OCCURRENCE_ID from pat_key (no longer fits to bigint) to system generated.
